@@ -11,3 +11,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Booking endpoints: create, list by date, retrieve, reschedule and cancel; `GET /api/services` (feature/booking-endpoints).
 - Interval-overlap double-booking prevention inside `BEGIN IMMEDIATE` transactions (feature/booking-endpoints).
 - `GET /api/availability` with working-hours, duration, past-slot and existing-booking awareness (feature/availability).
+- pytest suite with isolated temporary databases and a generated `docs/test-log.md` (feature/automated-tests).
