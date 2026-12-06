@@ -1,8 +1,8 @@
 # BarberBook
 
-[![CI](https://github.com/YOUR_GITHUB_USERNAME/barberbook/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_GITHUB_USERNAME/barberbook/actions/workflows/ci.yml)
+[![CI](https://github.com/Luyolo23/barberbook/actions/workflows/ci.yml/badge.svg)](https://github.com/Luyolo23/barberbook/actions/workflows/ci.yml)
 
-> Replace `YOUR_GITHUB_USERNAME` (and the repository name, if different) in the badge URLs once the repository is on GitHub.
+
 
 A REST API for booking barber appointments, built with Python, Flask and SQLite.
 
@@ -49,7 +49,7 @@ Dockerfile, requirements.txt, CHANGELOG.md
 ## Local installation
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USERNAME/barberbook.git
+git clone https://github.com/Luyolo23/barberbook.git
 cd barberbook
 python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
