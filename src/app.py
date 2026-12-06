@@ -8,7 +8,7 @@ from werkzeug.exceptions import HTTPException
 
 from . import config, database
 from .errors import ApiError
-from .routes import health
+from .routes import bookings, health, services
 from .utils.timeutils import now_local
 
 logger = logging.getLogger("barberbook")
@@ -29,7 +29,7 @@ def create_app(test_config=None):
     database.init_db(app.config["DATABASE"])  # idempotent: creates schema and seeds once
     database.init_app(app)
 
-    for module in (health,):
+    for module in (health, services, bookings):
         app.register_blueprint(module.bp)
 
     @app.errorhandler(ApiError)
