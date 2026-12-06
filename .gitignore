@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+# Virtual environments
+.venv/
+venv/
+# Databases (never commit data)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+data/
+# Secrets / local config
+.env
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+.pytest-results.xml
