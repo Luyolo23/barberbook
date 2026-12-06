@@ -8,3 +8,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 - SQLite schema (`services`, `barbers`, `bookings`) with constraints and indexes, plus idempotent seeding of four services and three barbers (feature/database-setup).
 - Flask application factory, consistent JSON error format and `GET /api/health` (feature/database-setup).
+- Booking endpoints: create, list by date, retrieve, reschedule and cancel; `GET /api/services` (feature/booking-endpoints).
+- Interval-overlap double-booking prevention inside `BEGIN IMMEDIATE` transactions (feature/booking-endpoints).
