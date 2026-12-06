@@ -4,3 +4,7 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+### Added
+- SQLite schema (`services`, `barbers`, `bookings`) with constraints and indexes, plus idempotent seeding of four services and three barbers (feature/database-setup).
+- Flask application factory, consistent JSON error format and `GET /api/health` (feature/database-setup).
