@@ -26,6 +26,7 @@ Requests flow Route → Validator → Service → Database. Services raise `ApiE
 
 | Method | Path | Description |
 |---|---|---|
+| GET | `/` | JSON index of the public endpoints |
 | GET | `/api/health` | Health check (also verifies the database) |
 | GET | `/api/services` | List active services |
 | GET | `/api/availability?date=YYYY-MM-DD` | Available start times per barber and service (optional `barber_id`, `service_id`) |
@@ -35,7 +36,7 @@ Requests flow Route → Validator → Service → Database. Services raise `ApiE
 | PATCH | `/api/bookings/{id}` | Reschedule (`booking_date` and/or `start_time`) |
 | PATCH | `/api/bookings/{id}/cancel` | Cancel a booking |
 
-Status codes: `200`/`201` success; `400` malformed or invalid input; `404` unknown booking or route; `409` conflict (slot taken, already cancelled); `422` business-rule violation (past, closed, inactive, off-grid start); `503` database busy; `500` unexpected.
+Status codes: `200`/`201` success; `400` malformed or invalid input; `404` unknown booking or route; `409` conflict (slot taken, already cancelled); `413` request body too large; `422` business-rule violation (past, closed, inactive, off-grid start); `503` database busy; `500` unexpected.
 
 ## 4. Database schema
 

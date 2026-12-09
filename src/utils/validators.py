@@ -5,14 +5,28 @@ from datetime import date
 
 from ..errors import NotFoundError, ValidationError
 
-_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-_TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
-_PHONE_RE = re.compile(r"^\+?\d{9,15}$")
-_ID_RE = re.compile(r"^\d{1,18}$")
+# Use [0-9] rather than \d: Python's \d also matches non-ASCII decimal digits,
+# which would let values like "1٠:00" or Arabic-Indic phone numbers get stored.
+_DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+_TIME_RE = re.compile(r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
+_PHONE_RE = re.compile(r"^\+?[0-9]{9,15}$")
+_ID_RE = re.compile(r"^[0-9]{1,19}$")
+
+# SQLite INTEGER is a signed 64-bit value. Larger values raise OverflowError
+# when bound to a statement, so reject them as invalid input instead of crashing.
+MAX_ID = 2**63 - 1
 
 
 def _detail(field, message):
     return {"field": field, "message": message}
+
+
+def _check_utf8(value):
+    """Reject lone surrogates, which JSON allows but SQLite/UTF-8 cannot store."""
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("contains invalid Unicode characters") from None
 
 
 # ---- single-value parsers (raise ValueError with a user-facing message) ----
@@ -20,6 +34,7 @@ def _detail(field, message):
 def parse_name(value):
     if not isinstance(value, str) or not 2 <= len(value.strip()) <= 100:
         raise ValueError("must be text between 2 and 100 characters")
+    _check_utf8(value)
     return value.strip()
 
 
@@ -33,7 +48,7 @@ def parse_phone(value):
 
 
 def parse_id(value):
-    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+    if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= MAX_ID:
         raise ValueError("must be a positive integer")
     return value
 
@@ -73,7 +88,9 @@ def read_json_object(raw_body):
     """Parse a request body that must be a JSON object."""
     try:
         payload = json.loads(raw_body or b"")
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
+        # RecursionError is raised for pathologically nested JSON; it is a
+        # malformed request, not an internal server error.
         raise ValidationError("Request body must be valid JSON.", code="malformed_json") from None
     if not isinstance(payload, dict):
         raise ValidationError("Request body must be a JSON object.", code="malformed_json")
@@ -120,7 +137,7 @@ def validate_date_param(value, field="date"):
 def validate_optional_id_param(value, field):
     if value is None:
         return None
-    if not _ID_RE.match(value) or int(value) < 1:
+    if not _ID_RE.match(value) or not 1 <= int(value) <= MAX_ID:
         raise ValidationError(f"Invalid '{field}' parameter.",
                               details=[_detail(field, "must be a positive integer")])
     return int(value)
@@ -128,6 +145,6 @@ def validate_optional_id_param(value, field):
 
 def parse_booking_id(raw):
     """Path IDs that are not positive integers can never exist, so they are 404s."""
-    if not _ID_RE.match(raw) or int(raw) < 1:
+    if not _ID_RE.match(raw) or not 1 <= int(raw) <= MAX_ID:
         raise NotFoundError(f"Booking '{raw}' not found.", code="booking_not_found")
     return int(raw)

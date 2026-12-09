@@ -1,10 +1,10 @@
 # Test Log
 
-- **Execution date:** 2026-12-06 15:29 (Africa/Johannesburg)
-- **Environment:** Python 3.12.3 on Linux
+- **Execution date:** 2026-12-06 23:52 (Africa/Johannesburg)
+- **Environment:** Python 3.13.5 on Linux
 - **Command:** `python scripts/generate_test_log.py` (runs `pytest`)
-- **Result:** 74 passed in 0.97s
-- **Total:** 74 tests, 74 passed, 0 failed
+- **Result:** 84 passed in 1.60s
+- **Total:** 84 tests, 84 passed, 0 failed
 
 Generated from actual pytest output; do not edit by hand. Parametrised tests appear once per case.
 
@@ -84,3 +84,13 @@ Generated from actual pytest output; do not edit by hand. Parametrised tests app
 | `test_services::test_inactive_service_is_hidden` | Inactive services are not listed. | 200 and the deactivated service is absent from the list. | Behaved as expected | PASS |
 | `test_services::test_seeding_is_idempotent` | Re-running database initialisation does not duplicate seed data. | still 4 services and 3 barbers after initialising twice more. | Behaved as expected | PASS |
 | `test_services::test_unknown_route_returns_json_404` | Unknown URLs return the consistent JSON error format. | 404 with an error object containing code and message. | Behaved as expected | PASS |
+| `test_services::test_method_not_allowed_returns_json_and_allow_header` | 405 responses keep the JSON error body and the required Allow header. | 405, error code method_not_allowed and Allow containing GET. | Behaved as expected | PASS |
+| `test_validation::test_id_above_sqlite_range_is_a_validation_error` | IDs beyond SQLite's signed 64-bit range must not reach the database layer. | 400 validation_error instead of an OverflowError/500. | Behaved as expected | PASS |
+| `test_validation::test_largest_sqlite_id_is_handled_gracefully` | The largest valid SQLite integer is just a service that does not exist. | 422 invalid_service instead of a 500. | Behaved as expected | PASS |
+| `test_validation::test_pathologically_nested_json_is_a_validation_error` | Deeply nested JSON triggers RecursionError in the parser and must be a 400. | 400 malformed_json instead of an internal server error. | Behaved as expected | PASS |
+| `test_validation::test_oversized_request_body_is_rejected` | Request bodies larger than the configured cap are refused. | 413 with the standard JSON error shape. | Behaved as expected | PASS |
+| `test_validation::test_non_ascii_digits_are_rejected[customer_phone-\u0660\u0668\u0662\u0661\u0662\u0663\u0664\u0665\u0666\u0667]` | Non-ASCII decimal digits must not be accepted as dates, times or phones. | 400 validation_error naming the offending field. | Behaved as expected | PASS |
+| `test_validation::test_non_ascii_digits_are_rejected[start_time-1\u0660:00]` | Non-ASCII decimal digits must not be accepted as dates, times or phones. | 400 validation_error naming the offending field. | Behaved as expected | PASS |
+| `test_validation::test_non_ascii_digits_are_rejected[booking_date-\u0662\u0660\u0662\u0666-12-08]` | Non-ASCII decimal digits must not be accepted as dates, times or phones. | 400 validation_error naming the offending field. | Behaved as expected | PASS |
+| `test_validation::test_non_ascii_id_is_not_treated_as_a_real_id` | Only ASCII digits form valid IDs, in paths and query parameters. | 404 for the path ID and 400 for the query parameter. | Behaved as expected | PASS |
+| `test_validation::test_lone_surrogates_in_text_are_rejected` | JSON can encode unpaired surrogates, but they cannot be stored as UTF-8. | 400 validation_error instead of a UnicodeEncodeError/500. | Behaved as expected | PASS |

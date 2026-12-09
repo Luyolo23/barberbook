@@ -10,6 +10,10 @@ OPENING_MINUTES = 8 * 60   # 08:00
 CLOSING_MINUTES = 17 * 60  # 17:00
 SLOT_INTERVAL_MINUTES = 30
 
+# Requests are small JSON documents; cap the body size so a client cannot make
+# the server buffer an unbounded amount of data.
+MAX_REQUEST_BYTES = 64 * 1024
+
 STATUS_CONFIRMED = "CONFIRMED"
 STATUS_CANCELLED = "CANCELLED"
 

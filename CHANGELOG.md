@@ -3,6 +3,14 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- Reject IDs outside SQLite's signed 64-bit range as invalid input instead of crashing with a 500.
+- Return `400 malformed_json` for pathologically nested request bodies instead of a 500.
+- Reject non-ASCII digits and unpaired Unicode surrogates in input fields.
+- Cap request bodies at 64 KiB (`413`) and distinguish database contention (`503`) from other database faults (`500`).
+
 ## [1.0.0] - 2026-12-06
 
 ### Added

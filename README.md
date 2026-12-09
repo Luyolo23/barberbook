@@ -64,7 +64,7 @@ pip install -r requirements.txt
 | `BARBERBOOK_HOST` | `127.0.0.1` | Host for `python -m src.app` |
 | `BARBERBOOK_PORT` | `5000` | Port for `python -m src.app` |
 
-Business hours, slot interval and timezone live in `src/config.py`.
+Business hours, slot interval, timezone and the 64 KiB request-body limit live in `src/config.py`.
 
 ## Database initialisation
 
@@ -80,7 +80,7 @@ python -m src.database
 python -m src.app
 ```
 
-The API is then available at http://127.0.0.1:5000/api/health.
+The API is then available at http://127.0.0.1:5000. Opening that root URL returns a JSON index of the endpoints; the health check is at http://127.0.0.1:5000/api/health.
 
 ## Docker
 
@@ -105,6 +105,7 @@ All dates and times are local Johannesburg time (`Africa/Johannesburg`): `bookin
 
 | Method | Endpoint | Description |
 |---|---|---|
+| GET | `/` | JSON index of the public endpoints |
 | GET | `/api/health` | Health check |
 | GET | `/api/services` | List active services |
 | GET | `/api/availability?date=YYYY-MM-DD` | Available start times (optional `barber_id`, `service_id`) |
@@ -114,7 +115,7 @@ All dates and times are local Johannesburg time (`Africa/Johannesburg`): `bookin
 | PATCH | `/api/bookings/{id}` | Reschedule (`booking_date` and/or `start_time`) |
 | PATCH | `/api/bookings/{id}/cancel` | Cancel a booking |
 
-Error statuses: `400` invalid input, `404` not found, `409` slot taken / already cancelled, `422` rule violation (past, closed, outside hours, inactive, off-grid start), `503` database busy.
+Error statuses: `400` invalid input, `404` not found, `409` slot taken / already cancelled, `413` request body too large, `422` rule violation (past, closed, outside hours, inactive, off-grid start), `503` database busy.
 
 ### Example: check availability
 
