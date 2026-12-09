@@ -66,6 +66,29 @@ def test_root_returns_api_index(client):
             "/api/bookings"} <= paths
 
 
+def test_root_serves_built_frontend(app, client, tmp_path):
+    """When a Vite build exists, `/` serves it and assets are reachable.
+
+    Expected: index.html at `/`, the JS asset at `/assets/app.js`, and favicon.
+    """
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<!doctype html><title>BarberBook UI</title>")
+    (dist / "assets" / "app.js").write_text("console.log('ok')")
+    (dist / "favicon.svg").write_text("<svg></svg>")
+    app.config["FRONTEND_DIST"] = str(dist)
+
+    index = client.get("/")
+    assert index.status_code == 200
+    assert b"BarberBook UI" in index.data
+
+    asset = client.get("/assets/app.js")
+    assert asset.status_code == 200
+    assert b"console.log" in asset.data
+
+    assert client.get("/favicon.svg").status_code == 200
+
+
 def test_unknown_route_returns_json_404(client):
     """Unknown URLs return the consistent JSON error format.
 

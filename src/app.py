@@ -13,6 +13,10 @@ from .utils.timeutils import now_local
 
 logger = logging.getLogger("barberbook")
 
+# `npm run build` puts the compiled React app here; Flask serves it at `/`.
+FRONTEND_DIST = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "dist")
+
 
 def _error_response(status, code, message, details=None, headers=None):
     body = {"error": {"code": code, "message": message, "details": details or []}}
@@ -27,7 +31,8 @@ def create_app(test_config=None):
     app.json.sort_keys = False
     app.config.update(DATABASE=config.get_database_path(),
                       CLOCK=now_local,
-                      MAX_CONTENT_LENGTH=config.MAX_REQUEST_BYTES)
+                      MAX_CONTENT_LENGTH=config.MAX_REQUEST_BYTES,
+                      FRONTEND_DIST=FRONTEND_DIST)
     if test_config:
         app.config.update(test_config)
 

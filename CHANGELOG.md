@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- Responsive React + TypeScript frontend (Vite) with a guided booking flow, live availability, service menu and booking management.
+- Flask serves the built frontend at `/` when `frontend/dist` exists, and serves a JSON endpoint index otherwise.
+- Frontend build job in CI and a multi-stage Docker build that compiles the React app.
+- Root endpoint and tests covering both the JSON index and the built frontend.
+
 ### Fixed
 - Reject IDs outside SQLite's signed 64-bit range as invalid input instead of crashing with a 500.
 - Return `400 malformed_json` for pathologically nested request bodies instead of a 500.

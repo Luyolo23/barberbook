@@ -4,14 +4,15 @@
 
 
 
-A REST API for booking barber appointments, built with Python, Flask and SQLite.
+A full-stack barber appointment app: a responsive React + TypeScript frontend on top of a Python, Flask and SQLite REST API.
 
 ## Problem statement
 
-Small barbershops in Johannesburg often manage appointments over WhatsApp. That leads to double bookings, missed appointments and no clear view of availability. BarberBook gives them an API that enforces the booking rules automatically.
+Small barbershops in Johannesburg often manage appointments over WhatsApp. That leads to double bookings, missed appointments and no clear view of availability. BarberBook gives them a booking app that enforces the rules automatically — for customers choosing a slot and for the shop managing the diary.
 
 ## Features
 
+- Responsive React + TypeScript frontend with a guided booking flow, live availability, service menu and booking management
 - View services, check availability per barber and service, and list bookings by date
 - Create, reschedule and cancel bookings
 - Double-booking prevention using interval-overlap logic inside `BEGIN IMMEDIATE` transactions
@@ -21,7 +22,7 @@ Small barbershops in Johannesburg often manage appointments over WhatsApp. That 
 
 ## Technology stack
 
-Python 3.12, Flask, SQLite (`sqlite3`), pytest, gunicorn (production server in Docker), Docker, GitHub Actions.
+Python 3.12, Flask, SQLite (`sqlite3`), pytest, gunicorn (production server in Docker), React 19, TypeScript, Vite, Docker, GitHub Actions.
 
 ## Project structure
 
@@ -34,6 +35,13 @@ src/
   routes/                 health, services, availability, bookings
   services/               booking_service, availability_service, schedule (pure rules)
   utils/                  validators, timeutils
+frontend/
+  src/
+    App.tsx               page composition and API data loading
+    components/           header, hero, booking wizard, services, manage booking
+    lib/                  typed API client and date/format helpers
+    styles.css            responsive layout and cream/coffee/baby-blue palette
+  vite.config.ts          dev server proxy to Flask
 tests/                    pytest suite (temporary SQLite databases)
 docs/                     design.md, test-log.md
 scripts/                  generate_test_log.py
@@ -44,6 +52,7 @@ Dockerfile, requirements.txt, CHANGELOG.md
 ## Prerequisites
 
 - Python 3.12+ and Git
+- Node.js 20.19+ (or 22 LTS) and npm for the frontend
 - Docker (optional, for the container workflow)
 
 ## Local installation
@@ -54,6 +63,10 @@ cd barberbook
 python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+
+cd frontend
+npm install
+cd ..
 ```
 
 ## Environment configuration
@@ -76,11 +89,49 @@ python -m src.database
 
 ## Starting the application
 
+### Option A — one server (recommended)
+
+Build the frontend once, then start Flask:
+
 ```bash
+cd frontend
+npm run build
+cd ..
 python -m src.app
 ```
 
-The API is then available at http://127.0.0.1:5000. Opening that root URL returns a JSON index of the endpoints; the health check is at http://127.0.0.1:5000/api/health.
+Open http://127.0.0.1:5000. Flask serves the compiled React app at `/` and the API under `/api`. Rebuild with `npm run build` after changing frontend code.
+
+If `frontend/dist` does not exist yet, `/` returns a JSON index of the endpoints instead; the health check is always at http://127.0.0.1:5000/api/health.
+
+### Option B — frontend hot reload
+
+Run the API and the Vite dev server in two terminals:
+
+```bash
+# Terminal 1
+source .venv/bin/activate
+python -m src.app
+```
+
+```bash
+# Terminal 2
+cd frontend
+npm run dev
+```
+
+Open http://localhost:5173. Vite proxies `/api` requests to Flask on port 5000. If you change `BARBERBOOK_PORT`, update the proxy target in `frontend/vite.config.ts`.
+
+### Frontend tour
+
+The single-page app follows the real booking lifecycle:
+
+1. **Services** are loaded from `GET /api/services`.
+2. **Book** walks through service → date/barber → time → customer details. It calls `GET /api/availability` whenever the service or date changes, then `POST /api/bookings` on confirm.
+3. **Manage booking** looks up a booking by ID, loads open times for a reschedule, calls `PATCH /api/bookings/{id}`, and cancels through `PATCH /api/bookings/{id}/cancel`.
+4. The confirmation screen shows the booking ID and links straight into management.
+
+The palette is defined once as CSS variables in `frontend/src/styles.css`: brown `#3B2418`, cream `#F2E8DA` and baby blue `#8EC5FF`. The typed API client lives in `frontend/src/lib/api.ts`; set `VITE_API_BASE` at build time if the API is hosted on a different origin.
 
 ## Docker
 
@@ -90,7 +141,7 @@ The API is then available at http://127.0.0.1:5000. Opening that root URL return
    ```bash
    docker run -d --name barberbook -p 5000:5000 -v barberbook-data:/data barberbook
    ```
-4. **Access:** http://localhost:5000/api/health
+4. **Access:** http://localhost:5000 (web app) and http://localhost:5000/api/health (API health)
 5. **Persistence:** the database lives at `/data/barberbook.db` inside the container. The named volume `barberbook-data` keeps it when the container is removed. Use `docker volume rm barberbook-data` to wipe it.
 6. **Troubleshooting**
    - *Port already in use:* map another host port, e.g. `-p 8080:5000`.
@@ -105,7 +156,7 @@ All dates and times are local Johannesburg time (`Africa/Johannesburg`): `bookin
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/` | JSON index of the public endpoints |
+| GET | `/` | React web app when built, otherwise a JSON endpoint index |
 | GET | `/api/health` | Health check |
 | GET | `/api/services` | List active services |
 | GET | `/api/availability?date=YYYY-MM-DD` | Available start times (optional `barber_id`, `service_id`) |
@@ -177,6 +228,9 @@ All endpoints can be called from Postman using the same URLs and JSON bodies.
 ```bash
 pytest -v
 python scripts/generate_test_log.py   # re-runs the tests and rewrites docs/test-log.md
+
+cd frontend
+npm run build                         # TypeScript type-check + production build
 ```
 
 Tests use a temporary SQLite database per test and a frozen clock, so they never touch real data and do not depend on today's date.

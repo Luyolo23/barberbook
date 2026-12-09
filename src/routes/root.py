@@ -1,20 +1,26 @@
-"""API landing page.
+"""Root route: serve the React frontend when built, otherwise an API index."""
+import os
 
-The Flask dev server prints its base URL (for example http://127.0.0.1:5000).
-That URL previously returned a 404 because every route lives under /api. This
-index makes the root useful and tells clients where to start.
-"""
-from flask import Blueprint, jsonify
+from flask import Blueprint, abort, current_app, jsonify, send_from_directory
 
 bp = Blueprint("root", __name__)
 
 
-@bp.get("/")
-def index():
+def _dist_dir():
+    return current_app.config.get("FRONTEND_DIST")
+
+
+def _has_frontend():
+    dist = _dist_dir()
+    return bool(dist) and os.path.isfile(os.path.join(dist, "index.html"))
+
+
+def _api_index():
     return jsonify({"data": {
         "name": "BarberBook API",
         "description": "REST API for booking barber appointments.",
         "health": "/api/health",
+        "frontend": "Run `cd frontend && npm install && npm run build` to serve the web app here.",
         "endpoints": [
             {"method": "GET", "path": "/api/health",
              "description": "Health check (also verifies the database)"},
@@ -34,3 +40,27 @@ def index():
              "description": "Cancel a booking"},
         ],
     }})
+
+
+@bp.get("/")
+def index():
+    if _has_frontend():
+        return send_from_directory(_dist_dir(), "index.html")
+    return _api_index()
+
+
+@bp.get("/assets/<path:filename>")
+def assets(filename):
+    dist = _dist_dir()
+    if not dist:
+        abort(404)
+    # Vite fingerprints asset filenames, so they can be cached for a long time.
+    return send_from_directory(os.path.join(dist, "assets"), filename, max_age=31536000)
+
+
+@bp.get("/favicon.svg")
+def favicon():
+    dist = _dist_dir()
+    if not dist:
+        abort(404)
+    return send_from_directory(dist, "favicon.svg")

@@ -1,10 +1,10 @@
 # Test Log
 
-- **Execution date:** 2026-12-06 23:52 (Africa/Johannesburg)
+- **Execution date:** 2026-12-09 06:15 (Africa/Johannesburg)
 - **Environment:** Python 3.13.5 on Linux
 - **Command:** `python scripts/generate_test_log.py` (runs `pytest`)
-- **Result:** 84 passed in 1.60s
-- **Total:** 84 tests, 84 passed, 0 failed
+- **Result:** 86 passed in 1.68s
+- **Total:** 86 tests, 86 passed, 0 failed
 
 Generated from actual pytest output; do not edit by hand. Parametrised tests appear once per case.
 
@@ -83,6 +83,8 @@ Generated from actual pytest output; do not edit by hand. Parametrised tests app
 | `test_services::test_list_services_returns_seeded_services` | GET /api/services lists the four seeded services with duration and price. | 200 and four services with the specified durations and prices. | Behaved as expected | PASS |
 | `test_services::test_inactive_service_is_hidden` | Inactive services are not listed. | 200 and the deactivated service is absent from the list. | Behaved as expected | PASS |
 | `test_services::test_seeding_is_idempotent` | Re-running database initialisation does not duplicate seed data. | still 4 services and 3 barbers after initialising twice more. | Behaved as expected | PASS |
+| `test_services::test_root_returns_api_index` | The root URL printed by the dev server returns a useful API index. | 200 with a health link and the public endpoint list. | Behaved as expected | PASS |
+| `test_services::test_root_serves_built_frontend` | When a Vite build exists, `/` serves it and assets are reachable. | index.html at `/`, the JS asset at `/assets/app.js`, and favicon. | Behaved as expected | PASS |
 | `test_services::test_unknown_route_returns_json_404` | Unknown URLs return the consistent JSON error format. | 404 with an error object containing code and message. | Behaved as expected | PASS |
 | `test_services::test_method_not_allowed_returns_json_and_allow_header` | 405 responses keep the JSON error body and the required Allow header. | 405, error code method_not_allowed and Allow containing GET. | Behaved as expected | PASS |
 | `test_validation::test_id_above_sqlite_range_is_a_validation_error` | IDs beyond SQLite's signed 64-bit range must not reach the database layer. | 400 validation_error instead of an OverflowError/500. | Behaved as expected | PASS |

@@ -4,7 +4,7 @@
 
 BarberBook is a REST API for small Johannesburg barbershops that currently take bookings over WhatsApp. It lets customers view services, check availability, and create, list, reschedule and cancel appointments, while guaranteeing a barber is never double-booked and nothing is booked in the past or outside business hours.
 
-Scope: backend API only. There is no authentication, payment, notification or frontend.
+Scope: Flask REST API plus a responsive React + TypeScript single-page frontend. There is no authentication, payment or notification.
 
 ## 2. Architecture
 
@@ -12,6 +12,7 @@ A layered Flask application built with the application factory pattern (`create_
 
 | Layer | Location | Responsibility |
 |---|---|---|
+| Frontend | `frontend/src/` | React SPA: service menu, guided booking, booking management, responsive layout |
 | Routes | `src/routes/` | HTTP only: read request, call validators and services, return JSON |
 | Validation | `src/utils/validators.py` | Format checks on input (types, dates, times, phone numbers, IDs) |
 | Business logic | `src/services/` | Booking rules, transactions, availability; `schedule.py` holds pure rule functions |
@@ -26,7 +27,7 @@ Requests flow Route → Validator → Service → Database. Services raise `ApiE
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/` | JSON index of the public endpoints |
+| GET | `/` | React app when `frontend/dist` is built, otherwise a JSON endpoint index |
 | GET | `/api/health` | Health check (also verifies the database) |
 | GET | `/api/services` | List active services |
 | GET | `/api/availability?date=YYYY-MM-DD` | Available start times per barber and service (optional `barber_id`, `service_id`) |
@@ -37,6 +38,16 @@ Requests flow Route → Validator → Service → Database. Services raise `ApiE
 | PATCH | `/api/bookings/{id}/cancel` | Cancel a booking |
 
 Status codes: `200`/`201` success; `400` malformed or invalid input; `404` unknown booking or route; `409` conflict (slot taken, already cancelled); `413` request body too large; `422` business-rule violation (past, closed, inactive, off-grid start); `503` database busy; `500` unexpected.
+
+### Frontend
+
+The single-page app lives in `frontend/` and uses React 19, TypeScript and Vite. `App.tsx` loads the service catalogue once and composes the hero, booking wizard, service menu and booking manager. The typed client in `lib/api.ts` is the only place that calls the API.
+
+- **Development:** Vite runs on port 5173 and proxies `/api` to Flask on port 5000, so the browser sees one origin and no CORS configuration is needed.
+- **Production:** `npm run build` writes `frontend/dist`. Flask serves that `index.html` at `/` and hashed assets under `/assets/`; if the build is absent, `/` falls back to the JSON endpoint index.
+- **Booking flow:** changing the service or date triggers `GET /api/availability`; confirming sends `POST /api/bookings`. The success card exposes the booking ID and opens the manager.
+- **Management:** bookings are looked up by ID, rescheduled from live availability with `PATCH /api/bookings/{id}`, and cancelled with `PATCH /api/bookings/{id}/cancel`.
+- **Visual system:** brown `#3B2418`, cream `#F2E8DA` and baby blue `#8EC5FF` are CSS variables; the layout collapses from a two-column desktop view to a single mobile column and uses a collapsible header menu.
 
 ## 4. Database schema
 

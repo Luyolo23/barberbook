@@ -11,6 +11,8 @@ def app(tmp_path):
         "TESTING": True,
         "DATABASE": str(tmp_path / "test.db"),
         "CLOCK": lambda: FIXED_NOW,
+        # Keep API tests deterministic even when a frontend build exists locally.
+        "FRONTEND_DIST": str(tmp_path / "frontend-dist"),
     })
 
 
