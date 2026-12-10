@@ -1,0 +1,19 @@
+"""Central configuration: business rules and environment-driven settings."""
+import os
+
+# All dates/times in the API are local business time in this timezone.
+TIMEZONE = "Africa/Johannesburg"
+
+# Business schedule: Monday=0 ... Sunday=6. Sunday is closed.
+OPEN_WEEKDAYS = (0, 1, 2, 3, 4, 5)
+OPENING_MINUTES = 8 * 60   # 08:00
+CLOSING_MINUTES = 17 * 60  # 17:00
+SLOT_INTERVAL_MINUTES = 30  # bookings may only start on :00 or :30
+
+STATUS_CONFIRMED = "CONFIRMED"
+STATUS_CANCELLED = "CANCELLED"
+
+
+def get_database_path() -> str:
+    """Database file location; override with BARBERBOOK_DB."""
+    return os.environ.get("BARBERBOOK_DB", "barberbook.db")
