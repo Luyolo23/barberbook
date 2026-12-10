@@ -76,6 +76,8 @@ cd ..
 | `BARBERBOOK_DB` | `barberbook.db` | SQLite file path |
 | `BARBERBOOK_HOST` | `127.0.0.1` | Host for `python -m src.app` |
 | `BARBERBOOK_PORT` | `5000` | Port for `python -m src.app` |
+| `BARBERBOOK_CORS_ORIGINS` | `*` | Allowed browser origins for the API, comma-separated (e.g. `https://barberbook.vercel.app`). Defaults to all, which is safe here because the API uses no cookies. |
+| `PORT` | `5000` | Port gunicorn binds inside the Docker image; most hosts set this automatically. |
 
 Business hours, slot interval, timezone and the 64 KiB request-body limit live in `src/config.py`.
 
@@ -150,7 +152,51 @@ The palette is defined once as CSS variables in `frontend/src/styles.css`: brown
    - *Container exits immediately:* inspect `docker logs barberbook`.
    - *Health status:* `docker ps` shows `healthy` once `/api/health` responds.
 
-## API documentation
+## Deploying the backend (with the frontend on Vercel)
+
+Vercel only serves the static React build; it cannot run the Flask API or keep a SQLite
+file. The API therefore needs its own always-on host with a **persistent disk**. The
+repo's `Dockerfile` builds a production image (gunicorn + the seeded database) and now
+binds to `$PORT`, so it works on most hosts unchanged.
+
+The API also sends CORS headers, because the Vercel site and the API are on different
+origins. Lock it down with `BARBERBOOK_CORS_ORIGINS`.
+
+### Option A — Render (recommended for a first deployment)
+
+1. Push this repository to GitHub (already done).
+2. In Render: **New + → Web Service**, connect the repo, and choose **Docker** as the
+   runtime. Render builds the `Dockerfile` for you.
+3. Under **Disks**, add a disk with mount path `/data` (1 GB is plenty). The image
+   already points `BARBERBOOK_DB` at `/data/barberbook.db`, so bookings survive
+   restarts and redeploys.
+4. Under **Environment**, add:
+   - `BARBERBOOK_CORS_ORIGINS` = your Vercel URL, e.g. `https://barberbook.vercel.app`
+     (use `*` while testing, or list several origins separated by commas).
+5. Deploy and open `https://<your-service>.onrender.com/api/health`. It should return
+   `{"data": {"status": "ok", "database": "ok"}}`.
+6. Copy that base URL (no trailing slash) — it is your API address.
+
+> Render's **free** web services have an ephemeral filesystem and sleep when idle, so
+> bookings can disappear. Use a paid instance (with the disk above) for real data.
+
+### Option B — Fly.io or Railway
+
+Both support volumes. Build/push the `Dockerfile`, expose port 5000 (the image honours
+`$PORT`), mount a volume at `/data`, and set `BARBERBOOK_CORS_ORIGINS`. Then use the
+public URL exactly as in step 6 above.
+
+### Point the Vercel frontend at the API
+
+1. In Vercel: **Project → Settings → Environment Variables**.
+2. Add `VITE_API_BASE` = `https://<your-api-host>` (no trailing slash, no `/api`).
+3. **Redeploy.** Vite inlines `VITE_API_BASE` at build time, so changing the variable
+   alone does not update the live site — a new deployment is required.
+
+If you instead want one server for everything, skip Vercel and open the Render URL
+directly: Flask serves the compiled app at `/` and the API under `/api`.
+
+
 
 All dates and times are local Johannesburg time (`Africa/Johannesburg`): `booking_date` is `YYYY-MM-DD`, `start_time` is 24-hour `HH:MM`, and no UTC offsets are sent. Success responses are `{"data": ...}`; errors are `{"error": {"code", "message", "details"}}`.
 

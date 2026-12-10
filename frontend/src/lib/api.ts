@@ -43,7 +43,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(
       0,
       'network_error',
-      'Could not reach the BarberBook API. Make sure the Flask server is running.',
+      'Could not reach the booking service. Please check your connection and try again.',
     )
   }
 

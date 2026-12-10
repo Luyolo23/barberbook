@@ -4,7 +4,6 @@ import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { ManageBooking } from './components/ManageBooking'
-import { Marquee } from './components/Marquee'
 import { Services } from './components/Services'
 import { describeError, getServices } from './lib/api'
 import type { Service } from './types'
@@ -54,7 +53,6 @@ export default function App() {
       <Header />
       <main>
         <Hero serviceCount={services.length} />
-        <Marquee />
         <BookingWizard
           services={services}
           servicesLoading={servicesLoading}

@@ -308,7 +308,7 @@ svg {
 
 .hero {
   position: relative;
-  padding: 76px 0 96px;
+  padding: 76px 0 64px;
   overflow: hidden;
 }
 
@@ -571,71 +571,6 @@ svg {
   font-size: 1.7rem !important;
 }
 
-.float-card {
-  position: absolute;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 15px;
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  background: rgba(255, 253, 249, 0.96);
-  box-shadow: var(--shadow-soft);
-  font-size: 0.78rem;
-  font-weight: 600;
-  backdrop-filter: blur(8px);
-}
-
-.float-card small {
-  display: block;
-  color: var(--muted);
-  font-size: 0.68rem;
-  font-weight: 500;
-}
-
-.float-card-one {
-  left: -4%;
-  bottom: 3%;
-  animation: card-float 6s ease-in-out infinite;
-}
-
-.float-card-one strong {
-  display: block;
-  font-size: 0.78rem;
-}
-
-.float-card-two {
-  top: 12%;
-  right: -2%;
-  background: var(--blue);
-  color: var(--brown);
-  border-color: transparent;
-  animation: card-float 7s ease-in-out 0.7s infinite;
-}
-
-.float-card-two svg {
-  width: 17px;
-  height: 17px;
-}
-
-.float-icon {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--blue-soft);
-  color: #1f5c97;
-}
-
-.float-icon svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 2.6;
-}
-
 @keyframes ticket-float {
   0%,
   100% {
@@ -643,56 +578,6 @@ svg {
   }
   50% {
     transform: rotate(-1.4deg) translateY(-10px);
-  }
-}
-
-@keyframes card-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-7px);
-  }
-}
-
-/* ---------- Marquee ---------- */
-
-.marquee {
-  overflow: hidden;
-  padding: 16px 0;
-  background: var(--brown);
-  color: var(--cream);
-  border-block: 1px solid rgba(255, 250, 243, 0.12);
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 36s linear infinite;
-}
-
-.marquee-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 22px;
-  padding-right: 22px;
-  font-family: var(--font-display);
-  font-size: clamp(0.95rem, 1.5vw, 1.16rem);
-  font-style: italic;
-  white-space: nowrap;
-}
-
-.marquee-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--blue);
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
   }
 }
 
@@ -751,7 +636,7 @@ svg {
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 356px;
+  min-height: 240px;
   padding: 24px;
   border: 1px solid var(--border);
   border-radius: 24px;
@@ -924,7 +809,7 @@ svg {
 
 .service-skeleton {
   gap: 12px;
-  min-height: 356px;
+  min-height: 240px;
   pointer-events: none;
 }
 
@@ -1047,40 +932,6 @@ svg {
   margin: 36px 0 0;
   padding: 0;
   list-style: none;
-}
-
-.booking-perks li {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-}
-
-.booking-perks li > span {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  background: rgba(255, 250, 243, 0.68);
-  color: var(--brown);
-}
-
-.booking-perks svg {
-  width: 19px;
-  height: 19px;
-}
-
-.booking-perks strong {
-  display: block;
-  margin-bottom: 1px;
-  font-size: 0.93rem;
-}
-
-.booking-perks small {
-  color: var(--muted);
-  font-size: 0.82rem;
 }
 
 .booking-side-note {
@@ -2039,7 +1890,7 @@ svg {
   }
 
   .service-card {
-    min-height: 320px;
+    min-height: 220px;
   }
 
   .manage-copy > p:not(.eyebrow) {

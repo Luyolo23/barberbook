@@ -11,10 +11,7 @@ export function Footer() {
             </span>
             <span className="brand-name">BarberBook</span>
           </a>
-          <p>
-            A cleaner way to book your chair. Built for small barbershops that would rather
-            cut hair than chase messages.
-          </p>
+          <p>Book your next cut in seconds.</p>
         </div>
 
         <div className="footer-col">
@@ -38,8 +35,7 @@ export function Footer() {
       </div>
 
       <div className="container footer-bottom">
-        <p>© {new Date().getFullYear()} BarberBook. Sharp cuts, zero double bookings.</p>
-        <span className="footer-badge">Crafted with cream, coffee &amp; baby blue</span>
+        <p>© {new Date().getFullYear()} BarberBook</p>
       </div>
     </footer>
   )
