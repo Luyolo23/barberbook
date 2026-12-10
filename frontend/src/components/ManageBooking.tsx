@@ -181,15 +181,11 @@ export function ManageBooking({ requestedId }: ManageBookingProps) {
             things around?
           </h2>
           <p>
-            Drop in your booking ID to view the details, move your appointment, or free up
-            the chair if plans changed.
+            Enter your booking ID to view, reschedule or cancel your appointment.
           </p>
           <div className="manage-tip">
             <ShieldCheck />
-            <span>
-              Your booking ID was shown when you confirmed. Treat it like a key to this
-              appointment.
-            </span>
+            <span>Your booking ID was shown when you booked. Keep it handy.</span>
           </div>
         </div>
 
@@ -276,7 +272,7 @@ export function ManageBooking({ requestedId }: ManageBookingProps) {
                     <Clock />
                     <div>
                       <h4>Move this booking</h4>
-                      <p>Pick a new date and an open time.</p>
+                      <p>Pick a new date and time.</p>
                     </div>
                   </div>
 
@@ -388,9 +384,7 @@ export function ManageBooking({ requestedId }: ManageBookingProps) {
           )}
 
           {!booking && !lookupError && (
-            <p className="manage-empty">
-              No booking loaded yet. Enter the ID from your confirmation to get started.
-            </p>
+            <p className="manage-empty">Enter your booking ID above to get started.</p>
           )}
         </div>
       </div>

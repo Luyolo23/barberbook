@@ -18,8 +18,6 @@ import {
   Clock,
   Phone,
   Scissors,
-  ShieldCheck,
-  Sparkle,
   User,
 } from './Icons'
 
@@ -176,39 +174,8 @@ export function BookingWizard({
             is waiting.
           </h2>
           <p>
-            Four quick choices and you are in. Everything is checked against the live diary,
-            so nobody ends up in the same chair at the same time.
+            Choose a service, barber and time. Every slot is checked against the live diary.
           </p>
-
-          <ul className="booking-perks">
-            <li>
-              <span>
-                <Calendar />
-              </span>
-              <div>
-                <strong>Live availability</strong>
-                <small>Only real, open times are shown.</small>
-              </div>
-            </li>
-            <li>
-              <span>
-                <ShieldCheck />
-              </span>
-              <div>
-                <strong>No double bookings</strong>
-                <small>Every slot is locked and checked on save.</small>
-              </div>
-            </li>
-            <li>
-              <span>
-                <Sparkle />
-              </span>
-              <div>
-                <strong>Easy changes</strong>
-                <small>Reschedule or cancel with your booking ID.</small>
-              </div>
-            </li>
-          </ul>
 
           <div className="booking-side-note">
             <Clock />
@@ -265,8 +232,7 @@ export function BookingWizard({
           <form className="booking-card card" onSubmit={handleSubmit} noValidate>
             <div className="booking-card-head">
               <div>
-                <span className="booking-card-kicker">Appointment builder</span>
-                <h3>Let&apos;s get you in.</h3>
+                <h3>Book your appointment</h3>
               </div>
               <span className="booking-card-badge">
                 <Scissors />
@@ -278,7 +244,6 @@ export function BookingWizard({
                 <span className="step-number">1</span>
                 <div>
                   <h4>Choose your service</h4>
-                  <p>Pick the finish you are after.</p>
                 </div>
               </div>
 
@@ -324,7 +289,6 @@ export function BookingWizard({
                 <span className="step-number">2</span>
                 <div>
                   <h4>Pick a date &amp; barber</h4>
-                  <p>We will show only chairs that are free.</p>
                 </div>
               </div>
 
@@ -422,7 +386,6 @@ export function BookingWizard({
                 <span className="step-number">3</span>
                 <div>
                   <h4>Choose a time</h4>
-                  <p>All times are Johannesburg local time.</p>
                 </div>
               </div>
 
@@ -460,7 +423,6 @@ export function BookingWizard({
                 <span className="step-number">4</span>
                 <div>
                   <h4>Your details</h4>
-                  <p>So we know whose chair to keep warm.</p>
                 </div>
               </div>
 
@@ -545,9 +507,7 @@ export function BookingWizard({
                 </>
               )}
             </button>
-            <p className="form-footnote">
-              No payment needed now. Your slot is held as soon as you confirm.
-            </p>
+            <p className="form-footnote">No payment needed now.</p>
           </form>
         )}
       </div>

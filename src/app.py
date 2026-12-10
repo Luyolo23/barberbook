@@ -3,7 +3,7 @@ import logging
 import os
 import sqlite3
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from werkzeug.exceptions import HTTPException
 
 from . import config, database
@@ -32,6 +32,7 @@ def create_app(test_config=None):
     app.config.update(DATABASE=config.get_database_path(),
                       CLOCK=now_local,
                       MAX_CONTENT_LENGTH=config.MAX_REQUEST_BYTES,
+                      CORS_ORIGINS=config.get_cors_origins(),
                       FRONTEND_DIST=FRONTEND_DIST)
     if test_config:
         app.config.update(test_config)
@@ -41,6 +42,21 @@ def create_app(test_config=None):
 
     for module in (root, health, services, availability, bookings):
         app.register_blueprint(module.bp)
+
+    @app.after_request
+    def add_cors_headers(response):
+        allowed = app.config.get("CORS_ORIGINS", "*")
+        if allowed == "*":
+            response.headers["Access-Control-Allow-Origin"] = "*"
+        else:
+            origin = request.headers.get("Origin")
+            allowlist = [item.strip() for item in allowed.split(",") if item.strip()]
+            if origin and origin in allowlist:
+                response.headers["Access-Control-Allow-Origin"] = origin
+                response.headers.add("Vary", "Origin")
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, PATCH, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+        return response
 
     @app.errorhandler(ApiError)
     def handle_api_error(err):

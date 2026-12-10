@@ -1,4 +1,4 @@
-import { ArrowRight, Calendar, Check, Clock, Scissors, Sparkle } from './Icons'
+import { ArrowRight, Calendar, Check, Clock, Scissors } from './Icons'
 
 interface HeroProps {
   serviceCount: number
@@ -19,8 +19,8 @@ export function Hero({ serviceCount }: HeroProps) {
             <span className="hero-accent">Zero</span> double bookings.
           </h1>
           <p className="hero-lede">
-            Skip the back-and-forth WhatsApps. Choose your cut, pick a chair, and lock in a
-            time that is yours — automatically checked against every other booking.
+            Pick a service, a barber and a time. Availability is checked live, so your slot
+            is yours.
           </p>
           <div className="hero-actions">
             <a className="btn btn-primary" href="#book">
@@ -28,7 +28,7 @@ export function Hero({ serviceCount }: HeroProps) {
               <ArrowRight />
             </a>
             <a className="btn btn-ghost" href="#services">
-              Explore services
+              View services
             </a>
           </div>
           <dl className="hero-stats">
@@ -38,7 +38,7 @@ export function Hero({ serviceCount }: HeroProps) {
             </div>
             <div>
               <dt>Services</dt>
-              <dd>{serviceCount > 0 ? serviceCount : 4} on the menu</dd>
+              <dd>{serviceCount > 0 ? serviceCount : 4} available</dd>
             </div>
             <div>
               <dt>Walk-ins</dt>
@@ -90,21 +90,6 @@ export function Hero({ serviceCount }: HeroProps) {
               </div>
             </div>
           </article>
-
-          <div className="float-card float-card-one">
-            <span className="float-icon">
-              <Check />
-            </span>
-            <span>
-              <strong>Double-booking blocked</strong>
-              <small>Every slot checked live</small>
-            </span>
-          </div>
-
-          <div className="float-card float-card-two">
-            <Sparkle />
-            <span>Fresh fade ready</span>
-          </div>
         </div>
       </div>
     </section>
