@@ -1,3 +1,16 @@
+# ---- Frontend build ---------------------------------------------------------
+FROM node:22-alpine AS frontend-build
+
+WORKDIR /frontend
+
+# Install dependencies first so this layer stays cached until the lockfile changes.
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+
+COPY frontend ./
+RUN npm run build
+
+# ---- Runtime ---------------------------------------------------------------
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -11,6 +24,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src ./src
+COPY --from=frontend-build /frontend/dist ./frontend/dist
 
 # Run as a non-root user. /data holds the SQLite file and is meant to be a volume.
 RUN useradd --create-home --uid 1000 appuser \
